@@ -1,22 +1,27 @@
+import SendRoundedIcon from '@mui/icons-material/SendRounded'
+import { Button, Paper, Stack, TextField, Typography } from '@mui/material'
+
 function DocumentComposer({ value, onChange, onSubmit, isBusy }) {
   return (
-    <article className="panel">
-      <h2>Add Document</h2>
-      <form onSubmit={onSubmit} className="stack">
-        <label className="field">
-          <span>Content</span>
-          <textarea
-            rows={8}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            placeholder="Paste document text here..."
-          />
-        </label>
-        <button type="submit" disabled={isBusy}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3 }}>
+      <Stack component="form" onSubmit={onSubmit} spacing={2}>
+        <Typography variant="h5" component="h2">
+          Add Document
+        </Typography>
+        <TextField
+          multiline
+          minRows={8}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="Paste document text here..."
+          label="Content"
+          fullWidth
+        />
+        <Button type="submit" variant="contained" disabled={isBusy} startIcon={<SendRoundedIcon />}>
           Create and Index
-        </button>
-      </form>
-    </article>
+        </Button>
+      </Stack>
+    </Paper>
   )
 }
 
