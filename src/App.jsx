@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import './App.css'
 import HeaderBar from './components/HeaderBar'
 import TaskNav from './components/TaskNav'
 import DocumentComposer from './components/DocumentComposer'
@@ -8,6 +7,7 @@ import SearchPanel from './components/SearchPanel'
 import RagPanel from './components/RagPanel'
 import RagMetrics from './components/RagMetrics'
 import DocumentsPanel from './components/DocumentsPanel'
+import { Alert, Box, Container, Fade } from '@mui/material'
 
 const DEFAULT_API_BASE = '/api'
 
@@ -185,81 +185,106 @@ function App() {
   }, [])
 
   return (
-    <main className="app-shell">
-      <HeaderBar
-        apiBase={apiBase}
-        onApiBaseChange={setApiBase}
-        isBusy={isBusy}
-        lastAction={lastAction}
-        onRefresh={refreshData}
-      />
+    <Box component="main" sx={{ minHeight: '100dvh', py: { xs: 2, md: 4 } }}>
+      <Container maxWidth="xl" sx={{ display: 'grid', gap: 2.5 }}>
+        <HeaderBar
+          apiBase={apiBase}
+          onApiBaseChange={setApiBase}
+          isBusy={isBusy}
+          lastAction={lastAction}
+          onRefresh={refreshData}
+        />
 
-      {error && <div className="error-banner">{error}</div>}
+        <Fade in={Boolean(error)} unmountOnExit>
+          <Alert severity="error" onClose={() => setError('')}>
+            {error}
+          </Alert>
+        </Fade>
 
-      <TaskNav activeView={activeView} onChange={setActiveView} />
+        <TaskNav activeView={activeView} onChange={setActiveView} />
 
-      {activeView === 'ingest' && (
-        <section className="grid two-up">
-          <DocumentComposer
-            value={documentContent}
-            onChange={setDocumentContent}
-            onSubmit={createDocument}
+        {activeView === 'ingest' && (
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 2,
+              gridTemplateColumns: {
+                xs: '1fr',
+                md: 'repeat(2, minmax(0, 1fr))',
+              },
+            }}
+          >
+            <DocumentComposer
+              value={documentContent}
+              onChange={setDocumentContent}
+              onSubmit={createDocument}
+              isBusy={isBusy}
+            />
+            <StatusOverview indexStatus={indexStatus} onRefresh={loadIndexStatus} isBusy={isBusy} />
+          </Box>
+        )}
+
+        {activeView === 'search' && (
+          <SearchPanel
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            searchType={searchType}
+            onSearchTypeChange={setSearchType}
+            mode={searchMode}
+            onModeChange={setSearchMode}
+            results={activeSearchResults}
+            onSubmit={runSearch}
             isBusy={isBusy}
           />
-          <StatusOverview indexStatus={indexStatus} onRefresh={loadIndexStatus} isBusy={isBusy} />
-        </section>
-      )}
+        )}
 
-      {activeView === 'search' && (
-        <SearchPanel
-          query={searchQuery}
-          onQueryChange={setSearchQuery}
-          searchType={searchType}
-          onSearchTypeChange={setSearchType}
-          mode={searchMode}
-          onModeChange={setSearchMode}
-          results={activeSearchResults}
-          onSubmit={runSearch}
-          isBusy={isBusy}
-        />
-      )}
+        {activeView === 'rag' && (
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 2,
+              alignItems: 'start',
+              gridTemplateColumns: {
+                xs: '1fr',
+                lg: 'minmax(0, 1.5fr) minmax(320px, 1fr)',
+              },
+            }}
+          >
+            <RagPanel
+              query={ragQuery}
+              onQueryChange={setRagQuery}
+              searchType={ragSearchType}
+              onSearchTypeChange={setRagSearchType}
+              rerank={rerank}
+              onRerankChange={setRerank}
+              rerankThreshold={rerankThreshold}
+              onRerankThresholdChange={setRerankThreshold}
+              hyde={hyde}
+              onHydeChange={setHyde}
+              decompose={decompose}
+              onDecomposeChange={setDecompose}
+              result={ragResult}
+              onSubmit={runRag}
+              isBusy={isBusy}
+            />
+            <RagMetrics
+              metrics={ragResult?.metrics}
+              history={metricsHistory}
+              onClearHistory={() => setMetricsHistory([])}
+            />
+          </Box>
+        )}
 
-      {activeView === 'rag' && (
-        <section className="grid rag-workspace">
-          <RagPanel
-            query={ragQuery}
-            onQueryChange={setRagQuery}
-            searchType={ragSearchType}
-            onSearchTypeChange={setRagSearchType}
-            rerank={rerank}
-            onRerankChange={setRerank}
-            rerankThreshold={rerankThreshold}
-            onRerankThresholdChange={setRerankThreshold}
-            hyde={hyde}
-            onHydeChange={setHyde}
-            decompose={decompose}
-            onDecomposeChange={setDecompose}
-            result={ragResult}
-            onSubmit={runRag}
+        {activeView === 'docs' && (
+          <DocumentsPanel
+            documents={documents}
+            onRefresh={loadDocuments}
+            onClear={clearDocuments}
             isBusy={isBusy}
           />
-          <RagMetrics
-            metrics={ragResult?.metrics}
-            history={metricsHistory}
-            onClearHistory={() => setMetricsHistory([])}
-          />
-        </section>
-      )}
-
-      {activeView === 'docs' && (
-        <DocumentsPanel
-          documents={documents}
-          onRefresh={loadDocuments}
-          onClear={clearDocuments}
-          isBusy={isBusy}
-        />
-      )}
-    </main>
+        )}
+      </Container>
+    </Box>
   )
 }
 
