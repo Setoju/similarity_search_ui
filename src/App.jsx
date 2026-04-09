@@ -87,18 +87,12 @@ function App() {
     setIndexStatus(data)
   }
 
-  async function createDocument(event) {
-    event.preventDefault()
-    if (!documentContent.trim()) {
-      setError('Document content is required')
-      return
-    }
-
+  async function createDocument(content) {
     await request('/documents', {
       method: 'POST',
       body: {
         document: {
-          content: documentContent,
+          content,
         },
       },
     })
