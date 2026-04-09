@@ -1,16 +1,12 @@
-# React + Vite
+# RAG UI Console
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This application is a frontend for a [Rails backend](https://github.com/Setoju/similarity_search) that implements Retrieval-Augmented Generation (RAG) with search and optimization features. It lets you ingest documents, run semantic and chunk retrieval, generate grounded RAG answers, and inspect runtime metrics such as latency and token usage.
 
-Currently, two official plugins are available:
+The UI is built with React and Vite, and uses Material UI for components, layout, and theming. It communicates with the backend through REST API endpoints (default base path: `/api`).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+To run locally:
 
-## React Compiler
+1. Install dependencies with `npm install`.
+2. Start the development server with `npm run dev`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The frontend expects the Rails API to be running and accessible from the configured Base URL.
