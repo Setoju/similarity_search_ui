@@ -1,3 +1,17 @@
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import {
+  Box,
+  Button,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material'
+
 const PHASE_LABELS = {
   embedding_generation: 'Embedding Generation',
   retrieval: 'Retrieval',
@@ -35,95 +49,137 @@ function RagMetrics({ metrics, history = [], onClearHistory }) {
   const totalLatencyMs = Number(metrics?.total_latency_ms || 0)
 
   return (
-    <section className="panel metrics-panel" aria-label="RAG performance metrics">
-      <div className="panel-title-row">
-        <h2>Metrics</h2>
-        <div className="panel-actions">
-          <button type="button" onClick={onClearHistory} disabled={history.length === 0}>
-            Clear History
-          </button>
-        </div>
-      </div>
+    <Paper
+      variant="outlined"
+      aria-label="RAG performance metrics"
+      sx={{
+        p: { xs: 2, md: 2.5 },
+        borderRadius: 3,
+        position: { lg: 'sticky' },
+        top: { lg: 14 },
+      }}
+    >
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+        <Typography variant="h5" component="h2">
+          Metrics
+        </Typography>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={onClearHistory}
+          disabled={history.length === 0}
+          startIcon={<DeleteOutlineRoundedIcon />}
+          sx={{ ml: 1 }}
+        >
+          Clear History
+        </Button>
+      </Stack>
 
-      {!hasMetrics && <p className="muted">Run RAG once to capture metrics.</p>}
+      {!hasMetrics && <Typography color="text.secondary">Run RAG once to capture metrics.</Typography>}
 
       {hasMetrics && (
-        <>
-          <div className="metrics-grid compact">
-            <article className="metric-card">
-              <span className="metric-label">Total Latency</span>
-              <strong>{formatLatencyMs(totalLatencyMs)}</strong>
-            </article>
-            <article className="metric-card">
-              <span className="metric-label">Total Tokens</span>
-              <strong>{formatNumber(totalTokens)}</strong>
-            </article>
-            <article className="metric-card">
-              <span className="metric-label">Tracked Phases</span>
-              <strong>{formatNumber(phases.length)}</strong>
-            </article>
-          </div>
+        <Stack spacing={1.4}>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1,
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(3, minmax(0, 1fr))',
+              },
+            }}
+          >
+            <Paper variant="outlined" sx={{ p: 1.1, borderRadius: 2 }}>
+              <Typography variant="caption" color="text.secondary">
+                Total Latency
+              </Typography>
+              <Typography variant="h6" component="strong" sx={{ display: 'block' }}>
+                {formatLatencyMs(totalLatencyMs)}
+              </Typography>
+            </Paper>
+            <Paper variant="outlined" sx={{ p: 1.1, borderRadius: 2 }}>
+              <Typography variant="caption" color="text.secondary">
+                Total Tokens
+              </Typography>
+              <Typography variant="h6" component="strong" sx={{ display: 'block' }}>
+                {formatNumber(totalTokens)}
+              </Typography>
+            </Paper>
+            <Paper variant="outlined" sx={{ p: 1.1, borderRadius: 2 }}>
+              <Typography variant="caption" color="text.secondary">
+                Tracked Phases
+              </Typography>
+              <Typography variant="h6" component="strong" sx={{ display: 'block' }}>
+                {formatNumber(phases.length)}
+              </Typography>
+            </Paper>
+          </Box>
 
-          <div className="metrics-table-wrap">
-            <table className="metrics-table">
-              <thead>
-                <tr>
-                  <th>Phase</th>
-                  <th>Latency</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
+          <Paper variant="outlined" sx={{ borderRadius: 2, overflowX: 'auto' }}>
+            <Table size="small" aria-label="Metrics by phase">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Phase</TableCell>
+                  <TableCell>Latency</TableCell>
+                  <TableCell>Tokens</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {phases.length === 0 && (
-                  <tr>
-                    <td colSpan={3} className="muted">
-                      No phase metrics returned.
-                    </td>
-                  </tr>
+                  <TableRow>
+                    <TableCell colSpan={3}>
+                      <Typography color="text.secondary">No phase metrics returned.</Typography>
+                    </TableCell>
+                  </TableRow>
                 )}
+
                 {phases.map(([phaseKey, phaseValue]) => {
                   const inputTokens = Number(phaseValue?.input_tokens || 0)
                   const outputTokens = Number(phaseValue?.output_tokens || 0)
                   const phaseTotalTokens = Number(phaseValue?.total_tokens || inputTokens + outputTokens)
 
                   return (
-                    <tr key={phaseKey}>
-                      <td>{phaseLabel(phaseKey)}</td>
-                      <td>{formatLatencyMs(phaseValue?.latency_ms)}</td>
-                      <td>{formatNumber(phaseTotalTokens)}</td>
-                    </tr>
+                    <TableRow key={phaseKey}>
+                      <TableCell>{phaseLabel(phaseKey)}</TableCell>
+                      <TableCell>{formatLatencyMs(phaseValue?.latency_ms)}</TableCell>
+                      <TableCell>{formatNumber(phaseTotalTokens)}</TableCell>
+                    </TableRow>
                   )
                 })}
-              </tbody>
-            </table>
-          </div>
-        </>
+              </TableBody>
+            </Table>
+          </Paper>
+        </Stack>
       )}
 
-      <div className="history-block">
-        <h3>History</h3>
-        {history.length === 0 && <p className="muted">No historical runs yet.</p>}
+      <Box sx={{ mt: 2.2, pt: 2, borderTop: (theme) => `1px solid ${theme.palette.divider}` }}>
+        <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
+          History
+        </Typography>
+        {history.length === 0 && <Typography color="text.secondary">No historical runs yet.</Typography>}
 
         {history.length > 0 && (
-          <>
-            <div className="history-list">
-              {history.slice(0, 8).map((entry, index) => (
-                <article key={entry.id} className="history-item">
-                  <header>
-                    <strong>Run {history.length - index}</strong>
-                    <small>{formatClock(entry.createdAt)}</small>
-                  </header>
-                  <p className="muted">{entry.query || 'No query recorded'}</p>
-                  <small>
-                    {formatLatencyMs(entry.metrics?.total_latency_ms)} / {formatNumber(entry.metrics?.total_tokens)} tokens
-                  </small>
-                </article>
-              ))}
-            </div>
-          </>
+          <Stack spacing={1}>
+            {history.slice(0, 8).map((entry, index) => (
+              <Paper key={entry.id} variant="outlined" sx={{ p: 1.2, borderRadius: 2 }}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                  <Typography variant="subtitle2">Run {history.length - index}</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {formatClock(entry.createdAt)}
+                  </Typography>
+                </Stack>
+                <Typography color="text.secondary" sx={{ mt: 0.6 }}>
+                  {entry.query || 'No query recorded'}
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 0.6, display: 'block' }}>
+                  {formatLatencyMs(entry.metrics?.total_latency_ms)} / {formatNumber(entry.metrics?.total_tokens)} tokens
+                </Typography>
+              </Paper>
+            ))}
+          </Stack>
         )}
-      </div>
-    </section>
+      </Box>
+    </Paper>
   )
 }
 
