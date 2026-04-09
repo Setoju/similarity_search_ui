@@ -10,3 +10,12 @@ To run locally:
 2. Start the development server with `npm run dev`.
 
 The frontend expects the Rails API to be running and accessible from the configured Base URL.
+
+## Testing
+
+The project uses Vitest with React Testing Library and a JSDOM environment.
+
+- Run tests in watch mode: `npm test`
+- Run tests once: `npm run test:run`
+- Run coverage report: `npm run test:coverage`
+- Run tests with ui: `npm test:ui`
