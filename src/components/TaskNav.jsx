@@ -13,7 +13,7 @@ const NAV_ITEMS = [
 
 function TaskNav({ activeView, onChange }) {
   function handleChange(_event, newValue) {
-    if (newValue) {
+    if (newValue && newValue !== activeView) {
       onChange(newValue)
     }
   }

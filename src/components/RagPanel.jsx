@@ -75,19 +75,19 @@ function RagPanel({
         </Stack>
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <Tooltip title="Let LLM generate a relevance score to rerank retrieved results">
+          <Tooltip describeChild title="Let LLM generate a relevance score to rerank retrieved results">
             <FormControlLabel
               control={<Switch checked={rerank} onChange={(event) => onRerankChange(event.target.checked)} />}
               label="Rerank"
             />
           </Tooltip>
-          <Tooltip title="Generate hypothetical documents to enhance retrieval for hard queries">
+          <Tooltip describeChild title="Generate hypothetical documents to enhance retrieval for hard queries">
             <FormControlLabel
               control={<Switch checked={hyde} onChange={(event) => onHydeChange(event.target.checked)} />}
               label="HyDE"
             />
           </Tooltip>
-          <Tooltip title="Decompose the query into sub-queries for better retrieval">
+          <Tooltip describeChild title="Decompose the query into sub-queries for better retrieval">
              <FormControlLabel
               control={<Switch checked={decompose} onChange={(event) => onDecomposeChange(event.target.checked)} />}
               label="Decompose"

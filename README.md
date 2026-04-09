@@ -18,4 +18,4 @@ The project uses Vitest with React Testing Library and a JSDOM environment.
 - Run tests in watch mode: `npm test`
 - Run tests once: `npm run test:run`
 - Run coverage report: `npm run test:coverage`
-- Run tests with ui: `npm test:ui`
+- Run tests with ui: `npm run test:ui`

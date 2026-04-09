@@ -61,7 +61,7 @@ describe('RagPanel', () => {
 		)
 
 		await user.click(screen.getByRole('switch', { name: /rerank/i }))
-		await user.click(screen.getByRole('switch', { name: /hypothetical documents/i }))
+		await user.click(screen.getByRole('switch', { name: /hyde/i }))
 		await user.click(screen.getByRole('switch', { name: /decompose/i }))
 
 		expect(onRerankChange).toHaveBeenCalledWith(true)
